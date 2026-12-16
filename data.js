@@ -1,8 +1,8 @@
 window.LANGS = [
-  { code: "en", label: "إنجليزي", short: "EN", flag: "🇬🇧", tts: "en-US", dir: "ltr" },
-  { code: "de", label: "ألماني", short: "DE", flag: "🇩🇪", tts: "de-DE", dir: "ltr" },
-  { code: "fr", label: "فرنسي", short: "FR", flag: "🇫🇷", tts: "fr-FR", dir: "ltr" },
-  { code: "ru", label: "روسي", short: "RU", flag: "🇷🇺", tts: "ru-RU", dir: "ltr" }
+  { code: "en", label: "إنجليزي", short: "EN", native: "English", tts: "en-US", dir: "ltr" },
+  { code: "de", label: "ألماني", short: "DE", native: "Deutsch", tts: "de-DE", dir: "ltr" },
+  { code: "fr", label: "فرنسي", short: "FR", native: "Français", tts: "fr-FR", dir: "ltr" },
+  { code: "ru", label: "روسي", short: "RU", native: "Русский", tts: "ru-RU", dir: "ltr" }
 ];
 
 window.CATS = [

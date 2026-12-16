@@ -1,5 +1,5 @@
 /* جُمل service worker — offline first */
-var CACHE = "gomal-v3";
+var CACHE = "gomal-v4";
 var CORE = [
   "./",
   "./index.html",

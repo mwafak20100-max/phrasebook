@@ -67,7 +67,7 @@
       var b = document.createElement("button");
       b.className = "lang" + (l.code === state.lang ? " on" : "");
       b.type = "button";
-      b.innerHTML = '<span class="fl">' + l.flag + "</span><span>" + l.short + "</span>";
+      b.innerHTML = '<span class="nat" dir="ltr">' + l.native + '</span><span class="lbl">' + l.label + "</span>";
       b.setAttribute("aria-label", l.label);
       b.onclick = function () {
         state.lang = l.code;
