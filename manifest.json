@@ -1,0 +1,19 @@
+{
+  "name": "جُمل — كلم الناس بلغتهم",
+  "short_name": "جُمل",
+  "description": "جمل عربي جاهزة بالإنجليزي والألماني والفرنسي والروسي، مكتوبة وبالصوت، وشغالة من غير نت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["travel", "education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

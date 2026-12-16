@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جمل — كلم الناس بلغتهم</title>
+<meta name="description" content="جمل عربي جاهزة بأربع لغات، مكتوبة وبالصوت، وشغالة من غير نت.">
+<meta name="theme-color" content="#0e1726">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">جُمل</span>
+    <span class="tag">كلم الناس بلغتهم</span>
+  </div>
+  <div class="langs" id="langs"></div>
+</header>
+
+<main>
+  <section class="micbox">
+    <button id="mic" class="mic" aria-label="اتكلم بالمصري">
+      <span class="micicon">🎤</span>
+      <span class="miclabel">اتكلم بالمصري</span>
+    </button>
+    <p class="michint" id="michint">دوس واتكلم… أو اختار جملة من تحت</p>
+  </section>
+
+  <nav class="cats" id="cats"></nav>
+  <section class="list" id="list"></section>
+  <p class="foot">٥٠ جملة × ٤ لغات · شغالة من غير نت · من غير متجر</p>
+</main>
+
+<div class="card" id="card" hidden>
+  <button class="close" id="close" aria-label="قفل">✕</button>
+  <div class="card-ar" id="cardAr"></div>
+  <div class="card-foreign" id="cardForeign" dir="ltr"></div>
+  <div class="card-actions">
+    <button class="speak" id="speakAgain">🔊 اسمعها تاني</button>
+  </div>
+  <div class="card-hint">ورّي الموبايل للشخص اللي قدامك</div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<button class="install" id="install" hidden>ثبّت التطبيق على الشاشة</button>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
