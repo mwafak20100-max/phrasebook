@@ -353,6 +353,11 @@
 
   window.addEventListener("offline", function () { toast("بقيت من غير نت — كل حاجة شغالة عادي", 2500); });
 
+  var sheet = $("sheet");
+  $("help").onclick = function () { sheet.hidden = false; };
+  $("sheetClose").onclick = function () { sheet.hidden = true; };
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
+
   /* ---------- boot ---------- */
   renderLangs();
   renderCats();
