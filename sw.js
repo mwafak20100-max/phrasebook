@@ -1,11 +1,12 @@
 /* جُمل service worker — offline first */
-var CACHE = "gomal-v4";
+var CACHE = "gomal-v6";
 var CORE = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./data.js",
+  "./keys.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

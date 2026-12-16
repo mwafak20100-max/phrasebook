@@ -8,6 +8,7 @@
   var state = {
     lang: localStorage.getItem(LS_LANG) || "en",
     cat: localStorage.getItem(LS_CAT) || "all",
+    suggest: null,
     listening: false
   };
   if (!LANGS.some(function (l) { return l.code === state.lang; })) state.lang = "en";
@@ -71,6 +72,7 @@
       b.setAttribute("aria-label", l.label);
       b.onclick = function () {
         state.lang = l.code;
+        state.suggest = null;
         localStorage.setItem(LS_LANG, l.code);
         renderLangs(); renderList();
       };
@@ -88,6 +90,7 @@
       b.innerHTML = "<span>" + c.icon + "</span><span>" + c.label + "</span>";
       b.onclick = function () {
         state.cat = c.id;
+        state.suggest = null;
         localStorage.setItem(LS_CAT, c.id);
         renderCats(); renderList();
       };
@@ -97,7 +100,22 @@
 
   function renderList() {
     listEl.innerHTML = "";
-    var items = PHRASES.filter(function (p) { return state.cat === "all" || p.cat === state.cat; });
+    var items;
+    if (state.suggest) {
+      items = state.suggest.map(byId).filter(Boolean);
+      var head = document.createElement("div");
+      head.className = "suggest-head";
+      head.innerHTML = '<span>مش متأكد من الجملة. يمكن تقصد دي:</span>';
+      var back = document.createElement("button");
+      back.type = "button";
+      back.className = "backall";
+      back.textContent = "كل الجمل";
+      back.onclick = function () { state.suggest = null; renderList(); };
+      head.appendChild(back);
+      listEl.appendChild(head);
+    } else {
+      items = PHRASES.filter(function (p) { return state.cat === "all" || p.cat === state.cat; });
+    }
     items.forEach(function (p) {
       var row = document.createElement("button");
       row.type = "button";
@@ -131,6 +149,9 @@
   card.addEventListener("click", function (e) { if (e.target === card) closeCard(); });
 
   /* ---------- speech in (Arabic) ---------- */
+  var STOP = {};
+  ("فين وين عايز عاوز اريد أريد محتاج محتاجه انا أنا من فضلك لو سمحت ممكن عندي عندكم فى في الى إلى على بتاعي ده دي مش مع هو هي ايه إيه اروح").split(" ").forEach(function (w) { STOP[w] = 1; });
+
   function normAr(s) {
     return (s || "")
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -138,7 +159,16 @@
       .replace(/[^\u0621-\u064A0-9\s]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
-  function tokens(s) { return normAr(s).split(" ").filter(function (w) { return w.length > 1; }); }
+  function tokens(s) {
+    return normAr(s).split(" ").map(function (w) {
+      return w.indexOf("ال") === 0 && w.length > 3 ? w.slice(2) : w;
+    }).filter(function (w) { return w.length > 1; });
+  }
+  function uniq(a) {
+    var o = {}, r = [];
+    a.forEach(function (x) { if (!o[x]) { o[x] = 1; r.push(x); } });
+    return r;
+  }
   function dice(a, b) {
     if (!a || !b) return 0;
     if (a === b) return 1;
@@ -155,33 +185,50 @@
     }
     return (2 * hits) / (a.length - 1 + b.length - 1);
   }
-  function score(q, phrase) {
-    var qt = tokens(q), pt = tokens(phrase);
-    if (!qt.length || !pt.length) return 0;
-    var set = {};
-    pt.forEach(function (w) { set[w] = 1; });
-    var hit = 0;
-    qt.forEach(function (w) {
-      if (set[w]) { hit += 1; return; }
-      var soft = false;
-      for (var i = 0; i < pt.length; i++) {
-        if (w.length > 2 && (pt[i].indexOf(w.slice(0, 3)) === 0 || w.indexOf(pt[i].slice(0, 3)) === 0)) { soft = true; break; }
-      }
-      if (soft) hit += 0.55;
-    });
-    var coverage = hit / qt.length;
-    var d = dice(normAr(q), normAr(phrase));
-    return coverage * 0.68 + d * 0.32;
-  }
-  function findMatch(q) {
-    var best = null, bestScore = 0, ranked = [];
+
+  var IDF = {};
+  (function buildIndex() {
+    var df = {}, N = PHRASES.length;
     PHRASES.forEach(function (p) {
-      var s = score(q, p.ar);
-      ranked.push({ p: p, s: s });
-      if (s > bestScore) { bestScore = s; best = p; }
+      p.k = (window.KEYS && window.KEYS[p.id]) || [];
+      p._t = uniq(tokens(p.ar).concat(tokens(p.k.join(" "))));
+      p._t.forEach(function (t) { df[t] = (df[t] || 0) + 1; });
     });
+    PHRASES.forEach(function (p) {
+      p._t.forEach(function (t) { IDF[t] = Math.log((N + 1) / (df[t] + 1)) + 0.1; });
+    });
+  })();
+
+  function wOf(t) { return (IDF[t] || 2.5) * (STOP[t] ? 0.2 : 1); }
+
+  function score(q, p) {
+    var qt = uniq(tokens(q));
+    if (!qt.length) return 0;
+    var num = 0, den = 0;
+    qt.forEach(function (t) {
+      var w = wOf(t);
+      den += w;
+      if (p._t.indexOf(t) >= 0) { num += w; return; }
+      for (var i = 0; i < p._t.length; i++) {
+        var pt = p._t[i];
+        if (t.length > 2 && pt.length > 2 && (pt.indexOf(t.slice(0, 3)) === 0 || t.indexOf(pt.slice(0, 3)) === 0)) {
+          num += w * 0.45;
+          return;
+        }
+      }
+    });
+    if (!den) return 0;
+    var s = num / den;
+    var d = dice(normAr(q), normAr(p.ar));
+    return s * 0.9 + d * 0.1;
+  }
+
+  function findMatch(q) {
+    var ranked = PHRASES.map(function (p) { return { p: p, s: score(q, p) }; });
     ranked.sort(function (a, b) { return b.s - a.s; });
-    return { best: best, score: bestScore, top: ranked.slice(0, 3) };
+    var best = ranked[0];
+    var second = ranked[1] ? ranked[1].s : 0;
+    return { best: best.p, score: best.s, second: second, top: ranked.slice(0, 3) };
   }
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -237,18 +284,16 @@
 
   function handleSaid(said) {
     var m = findMatch(said);
-    if (m.best && m.score >= 0.45) {
+    if (m.best && m.score >= 0.55 && m.score - m.second >= 0.06) {
+      state.suggest = null;
       if (state.cat !== "all" && m.best.cat !== state.cat) { state.cat = "all"; localStorage.setItem(LS_CAT, "all"); renderCats(); }
+      renderList();
       openCard(m.best);
       return;
     }
-    var names = m.top.map(function (t) { return t.p.ar; }).join(" / ");
-    toast("مش لاقي الجملة دي. يمكن تقصد: " + names, 5200);
-    var first = listEl.querySelector('[data-id="' + m.top[0].p.id + '"]');
-    if (first) {
-      first.classList.add("suggest");
-      setTimeout(function () { first.classList.remove("suggest"); }, 5200);
-    }
+    state.suggest = m.top.map(function (t) { return t.p.id; });
+    renderList();
+    toast("مش لاقي الجملة دي بالظبط — دي أقرب جمل", 4200);
   }
 
   micBtn.onclick = function () {

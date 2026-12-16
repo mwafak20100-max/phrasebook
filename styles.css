@@ -115,3 +115,13 @@ main { padding: 12px 14px 0; }
   box-shadow: 0 -6px 20px rgba(0,0,0,0.35);
 }
 .install[hidden] { display: none; }
+
+.suggest-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #1b2a44; border: 1px dashed var(--accent); border-radius: 14px;
+  padding: 10px 12px; font-size: 13px; color: var(--accent);
+}
+.backall {
+  flex: 0 0 auto; background: var(--accent); color: #23180a; border: 0; border-radius: 999px;
+  padding: 7px 14px; font-size: 13px; font-weight: 800; font-family: inherit;
+}
