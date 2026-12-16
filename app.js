@@ -358,6 +358,8 @@
   $("sheetClose").onclick = function () { sheet.hidden = true; };
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
 
+  window.__gomal = { findMatch: findMatch, handleSaid: handleSaid };
+
   /* ---------- boot ---------- */
   renderLangs();
   renderCats();
