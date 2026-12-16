@@ -101,7 +101,7 @@ main { padding: 12px 14px 0; }
 .card-hint { color: #6d7f99; font-size: 13px; position: absolute; bottom: 22px; }
 
 .toast {
-  position: fixed; bottom: 24px; right: 16px; left: 16px; z-index: 60;
+  position: fixed; bottom: 76px; right: 16px; left: 16px; z-index: 60;
   background: #1d2b45; color: var(--ink); border: 1px solid var(--line);
   border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4);
@@ -111,7 +111,7 @@ main { padding: 12px 14px 0; }
 .install {
   position: fixed; bottom: 0; left: 0; right: 0; width: 100%; z-index: 40;
   background: var(--accent2); color: #fff; border: 0; border-top: 1px solid #4f92ff;
-  padding: 15px 18px calc(15px + env(safe-area-inset-bottom)); font-size: 15px; font-weight: 700; font-family: inherit;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); font-size: 15px; line-height: 1.25; font-weight: 700; font-family: inherit;
   box-shadow: 0 -6px 20px rgba(0,0,0,0.35);
 }
 .install[hidden] { display: none; }
